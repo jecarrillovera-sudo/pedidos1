@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Pedidos - Regalos personalizados</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      margin: 0;
+      padding: 15px;
+    }
+    h1 {
+      text-align: center;
+    }
+    .card {
+      background: white;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      border-left: 6px solid #ccc;
+    }
+    .pendiente { border-color: #e74c3c; }
+    .proceso { border-color: #f1c40f; }
+    .entregado { border-color: #2ecc71; }
+
+    input, textarea, select, button {
+      width: 100%;
+      padding: 8px;
+      margin: 5px 0;
+      font-size: 16px;
+    }
+    button {
+      background: #3498db;
+      color: white;
+      border: none;
+      border-radius: 5px;
+    }
+    button.delete {
+      background: #e74c3c;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>📦 Pedidos</h1>
+
+<form id="pedidoForm">
+  <input type="text" id="cliente" placeholder="Cliente" required>
+  <input type="text" id="producto" placeholder="Producto / Detalle" required>
+  <textarea id="personalizacion" placeholder="Personalización"></textarea>
+  <input type="number" id="precio" placeholder="Precio (€)">
+  <input type="date" id="fechaEntrega">
+
+  <select id="estado">
+    <option value="pendiente">Pendiente</option>
+    <option value="proceso">En proceso</option>
+    <option value="entregado">Entregado</option>
+  </select>
+
+  <button type="submit">Guardar pedido</button>
+</form>
+
+<hr>
+
+<div id="listaPedidos"></div>
+
+<script>
+let pedidos = JSON.parse(localStorage.getItem("pedidos")) || [];
+let editIndex = null;
+
+const form = document.getElementById("pedidoForm");
+const lista = document.getElementById("listaPedidos");
+
+form.addEventListener("submit", e => {
+  e.preventDefault();
+
+  const pedido = {
+    cliente: cliente.value,
+    producto: producto.value,
+    personalizacion: personalizacion.value,
+    precio: precio.value,
+    fechaEntrega: fechaEntrega.value,
+    estado: estado.value
+  };
+
+  if (editIndex === null) {
+    pedidos.push(pedido);
+  } else {
+    pedidos[editIndex] = pedido;
+    editIndex = null;
+  }
+
+  localStorage.setItem("pedidos", JSON.stringify(pedidos));
+  form.reset();
+  render();
+});
+
+function render() {
+  lista.innerHTML = "";
+  pedidos.forEach((p, i) => {
+    const div = document.createElement("div");
+    div.className = `card ${p.estado}`;
+    div.innerHTML = `
+      <strong>${p.cliente}</strong><br>
+      ${p.producto}<br>
+      ${p.personalizacion || ""}<br>
+      ${p.precio ? p.precio + " €" : ""}<br>
+      ${p.fechaEntrega ? "Entrega: " + p.fechaEntrega : ""}<br><br>
+      <button onclick="editar(${i})">Editar</button>
+      <button class="delete" onclick="borrar(${i})">Eliminar</button>
+    `;
+    lista.appendChild(div);
+  });
+}
+
+function editar(i) {
+  const p = pedidos[i];
+  cliente.value = p.cliente;
+  producto.value = p.producto;
+  personalizacion.value = p.personalizacion;
+  precio.value = p.precio;
+  fechaEntrega.value = p.fechaEntrega;
+  estado.value = p.estado;
+  editIndex = i;
+}
+
+function borrar(i) {
+  if (confirm("¿Eliminar este pedido?")) {
+    pedidos.splice(i, 1);
+    localStorage.setItem("pedidos", JSON.stringify(pedidos));
+    render();
+  }
+}
+
+render();
+</script>
+
+</body>
+</html>
